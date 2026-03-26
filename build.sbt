@@ -6,7 +6,7 @@ Global / excludeLintKeys += scalacOptions
 // All Twitter library releases are date versioned as YY.MM.patch
 val releaseVersion = "24.8.0-SNAPSHOT"
 
-val libthriftVersion = "0.10.0"
+val libthriftVersion = "0.22.0"
 
 val defaultNetty4Version = "4.1.100.Final"
 val defaultNetty4StaticSslVersion = "2.0.61.Final"
@@ -16,7 +16,7 @@ val useNettySnapshot: Boolean = sys.env.get("FINAGLE_USE_NETTY_4_SNAPSHOT") matc
   case _ => false
 }
 
-val extraSnapshotResolvers = Seq(Resolver.sonatypeRepo("snapshots"))
+val extraSnapshotResolvers = Resolver.sonatypeOssRepos("snapshots")
 
 val netty4Version: String =
   if (useNettySnapshot) {
@@ -33,15 +33,16 @@ val netty4StaticSslVersion: String =
   }
 
 val nettyVersionInfo = settingKey[String]("A setting reference for printing the netty version info")
+Global / excludeLintKeys += nettyVersionInfo
 
 // zkVersion should be kept in sync with the 'util-zk' dependency version
-val zkVersion = "3.5.6"
+val zkVersion = "3.9.5"
 
-val scalaCollectionCompat = "org.scala-lang.modules" %% "scala-collection-compat" % "2.1.2"
-val caffeineLib = "com.github.ben-manes.caffeine" % "caffeine" % "2.9.3"
-val hdrHistogramLib = "org.hdrhistogram" % "HdrHistogram" % "2.1.11"
-val jsr305Lib = "com.google.code.findbugs" % "jsr305" % "2.0.1"
-val jsqlParserLib = "com.github.jsqlparser" % "jsqlparser" % "4.6"
+val scalaCollectionCompat = "org.scala-lang.modules" %% "scala-collection-compat" % "2.14.0"
+val caffeineLib = "com.github.ben-manes.caffeine" % "caffeine" % "3.2.3"
+val hdrHistogramLib = "org.hdrhistogram" % "HdrHistogram" % "2.2.2"
+val jsr305Lib = "com.google.code.findbugs" % "jsr305" % "3.0.2"
+val jsqlParserLib = "com.github.jsqlparser" % "jsqlparser" % "5.3"
 val netty4StaticSsl = "io.netty" % "netty-tcnative-boringssl-static" % netty4StaticSslVersion
 val netty4Libs = Seq(
   "io.netty" % "netty-handler" % netty4Version,
@@ -52,7 +53,7 @@ val netty4Libs = Seq(
   // this package is a dep of native-epoll above, explicitly add this for coursier plugin
   "io.netty" % "netty-transport-native-unix-common" % netty4Version,
   "io.netty" % "netty-handler-proxy" % netty4Version,
-  "com.github.luben" % "zstd-jni" % "1.5.2-1"
+  "com.github.luben" % "zstd-jni" % "1.5.7-7"
 )
 
 val netty4LibsTest = Seq(
@@ -68,8 +69,8 @@ val netty4LibsTest = Seq(
 )
 val netty4Http = "io.netty" % "netty-codec-http" % netty4Version
 val netty4Http2 = "io.netty" % "netty-codec-http2" % netty4Version
-val opencensusVersion = "0.24.0"
-val jacksonVersion = "2.14.3"
+val opencensusVersion = "0.31.1"
+val jacksonVersion = "2.21.2"
 val jacksonLibs = Seq(
   "com.fasterxml.jackson.core" % "jackson-core" % jacksonVersion,
   "com.fasterxml.jackson.core" % "jackson-databind" % jacksonVersion,
@@ -80,11 +81,13 @@ val thriftLibs = Seq(
 )
 val scroogeLibs = thriftLibs ++ Seq("com.twitter" %% "scrooge-core" % releaseVersion)
 
-val lz4Lib = "org.lz4" % "lz4-java" % "1.8.0"
+val lz4Lib = "at.yawk.lz4" % "lz4-java" % "1.10.4"
+val dropwizardMetricsCoreLib = "io.dropwizard.metrics" % "metrics-core" % "4.2.38"
+val snappyJavaLib = "org.xerial.snappy" % "snappy-java" % "1.1.10.8"
 
 val zipkinLibs = Seq(
-  "io.zipkin.java" % "zipkin" % "1.28.1",
-  "io.zipkin.zipkin2" % "zipkin" % "2.22.1"
+  "io.zipkin.java" % "zipkin" % "2.10.1",
+  "io.zipkin.zipkin2" % "zipkin" % "3.6.0"
 )
 
 def util(which: String) =
@@ -128,11 +131,11 @@ val sharedSettings = Seq(
   libraryDependencies ++= Seq(
     // See https://www.scala-sbt.org/0.13/docs/Testing.html#JUnit
     "com.novocode" % "junit-interface" % "0.11" % "test",
-    "org.scalacheck" %% "scalacheck" % "1.15.4" % "test",
-    "org.scalatest" %% "scalatest" % "3.1.1" % "test",
-    "org.scalatestplus" %% "junit-4-12" % "3.1.2.0" % "test",
-    "org.scalatestplus" %% "mockito-3-3" % "3.1.2.0" % "test",
-    "org.scalatestplus" %% "scalacheck-1-14" % "3.1.2.0" % "test",
+    "org.scalacheck" %% "scalacheck" % "1.19.0" % "test",
+    "org.scalatest" %% "scalatest" % "3.2.20" % "test",
+    "org.scalatestplus" %% "junit-4-12" % "3.2.2.0" % "test",
+    "org.scalatestplus" %% "mockito-3-3" % "3.2.2.0" % "test",
+    "org.scalatestplus" %% "scalacheck-1-14" % "3.2.2.0" % "test",
     scalaCollectionCompat
   ),
   // Workaround for cross building Dtab.scala, which is not compatible between
@@ -226,11 +229,7 @@ val sharedSettings = Seq(
       Some("releases" at nexus + "service/local/staging/deploy/maven2")
   },
   // Prevent eviction warnings
-  dependencyOverrides ++= (scalaVersion { vsn =>
-    Seq(
-      "org.apache.thrift" % "libthrift" % libthriftVersion
-    )
-  }).value,
+  dependencyOverrides += "org.apache.thrift" % "libthrift" % libthriftVersion,
   Compile / resourceGenerators += Def.task {
     val dir = (Compile / resourceManaged).value
     val file = dir / "com" / "twitter" / name.value / "build.properties"
@@ -245,11 +244,11 @@ val sharedSettings = Seq(
 
 val jmockSettings = Seq(
   libraryDependencies ++= Seq(
-    "org.jmock" % "jmock" % "2.4.0" % "test",
-    "cglib" % "cglib" % "2.2.2" % "test",
+    "org.jmock" % "jmock" % "2.13.1" % "test",
+    "cglib" % "cglib" % "3.3.0" % "test",
     "asm" % "asm" % "3.3.1" % "test",
-    "org.objenesis" % "objenesis" % "1.1" % "test",
-    "org.hamcrest" % "hamcrest-all" % "1.1" % "test"
+    "org.objenesis" % "objenesis" % "3.5" % "test",
+    "org.hamcrest" % "hamcrest-all" % "1.3" % "test"
   )
 )
 
@@ -297,9 +296,9 @@ lazy val finagle = Project(
   ).settings(
     nettyVersionInfo := {
       val log = sLog.value
-      log.info(s"Using Netty SNAPSHOT build mode: ${useNettySnapshot}")
-      log.info(s"Netty version: ${netty4Version}")
-      log.info(s"Netty tcnative version ${netty4StaticSslVersion}")
+      log.info(s"Using Netty SNAPSHOT build mode: $useNettySnapshot")
+      log.info(s"Netty version: $netty4Version")
+      log.info(s"Netty tcnative version $netty4StaticSslVersion")
       ""
     },
     sharedSettings ++
@@ -485,13 +484,15 @@ lazy val finagleServersets = Project(
       caffeineLib,
       util("cache"),
       util("zk-test") % "test",
-      "com.google.code.gson" % "gson" % "2.3.1",
+      dropwizardMetricsCoreLib % "test",
+      snappyJavaLib % "test",
+      "com.google.code.gson" % "gson" % "2.13.2",
       "org.apache.zookeeper" % "zookeeper" % zkVersion excludeAll (
         ExclusionRule("com.sun.jdmk", "jmxtools"),
         ExclusionRule("com.sun.jmx", "jmxri"),
         ExclusionRule("javax.jms", "jms")
       ),
-      "commons-lang" % "commons-lang" % "2.6"
+      "org.apache.commons" % "commons-lang3" % "3.20.0"
     ),
     libraryDependencies ++= jacksonLibs,
     libraryDependencies ++= scroogeLibs,
@@ -644,7 +645,7 @@ lazy val finagleMemcached = Project(
     libraryDependencies ++= Seq(
       util("hashing"),
       util("zk-test") % "test",
-      "com.twitter" %% "bijection-core" % "0.9.7",
+      "com.twitter" %% "bijection-core" % "0.9.8",
       "org.apache.thrift" % "libthrift" % libthriftVersion,
       lz4Lib
     ),
@@ -668,9 +669,9 @@ lazy val finagleRedis = Project(
 ).settings(
     sharedSettings
   ).configs(
-    IntegrationTest extend (Test)
+    ItTest extend Test
   ).settings(
-    Defaults.itSettings: _*
+    inConfig(ItTest)(Defaults.testSettings): _*
   ).settings(
     name := "finagle-redis",
     libraryDependencies ++= Seq(
@@ -749,9 +750,9 @@ lazy val finagleExp = Project(
   ).settings(
     name := "finagle-exp",
     libraryDependencies ++= Seq(
-      "com.netflix.concurrency-limits" % "concurrency-limits-core" % "0.3.0",
+      "com.netflix.concurrency-limits" % "concurrency-limits-core" % "0.5.4",
       "io.netty" % "netty-common" % netty4Version,
-      "commons-io" % "commons-io" % "2.11.0"
+      "commons-io" % "commons-io" % "2.21.0"
     )
   ).dependsOn(
     finagleCore % "compile->compile;test->test",
@@ -767,7 +768,7 @@ lazy val finagleGrpcContext = Project(
     name := "finagle-grpc-context",
     libraryDependencies ++= Seq(
       util("core"),
-      "io.grpc" % "grpc-context" % "1.13.2"
+      "io.grpc" % "grpc-context" % "1.80.0"
     )
   )
 
@@ -800,7 +801,7 @@ lazy val finagleExample = Project(
     name := "finagle-example",
     libraryDependencies ++= Seq(
       util("codec"),
-      "org.slf4j" % "slf4j-nop" % "1.7.30" % "provided"
+      "org.slf4j" % "slf4j-nop" % "2.0.17" % "provided"
     ) ++ scroogeLibs
   ).dependsOn(
     finagleCore,
@@ -831,8 +832,8 @@ lazy val finagleBenchmark = Project(
     name := "finagle-benchmark",
     libraryDependencies ++= Seq(
       util("codec"),
-      "org.apache.curator" % "curator-test" % "2.8.0",
-      "org.apache.curator" % "curator-framework" % "2.8.0"
+      "org.apache.curator" % "curator-test" % "5.9.0",
+      "org.apache.curator" % "curator-framework" % "5.9.0"
     )
   ).dependsOn(
     finagleBenchmarkThrift,
@@ -877,6 +878,8 @@ lazy val finagleDoc = Project(
 
 /* Test Configuration for running tests on doc sources */
 lazy val DocTest = config("doctest") extend Test
+
+lazy val ItTest = config("it") extend Test
 
 // A dummy partitioning scheme for tests
 def partitionTests(tests: Seq[TestDefinition]) = {

@@ -4,6 +4,7 @@ import io.netty.buffer.ByteBuf
 import io.netty.channel.ChannelHandlerContext
 import io.netty.handler.codec.ReplayingDecoder
 import java.util
+import org.apache.thrift.TConfiguration
 import org.apache.thrift.protocol.{TProtocolFactory, TProtocolUtil, TType}
 import org.apache.thrift.transport.{TTransport, TTransportException}
 
@@ -18,6 +19,8 @@ private[netty4] class ThriftBufferedTransportDecoder(protocolFactory: TProtocolF
    * Adapts a single Netty ByteBuf to a Thrift TTransport
    */
   private class ByteBufToTransport(underlying: ByteBuf) extends TTransport {
+    private[this] val conf = new TConfiguration()
+
     override def isOpen: Boolean = true
     override def open(): Unit = {}
     override def close(): Unit = {}
@@ -31,6 +34,12 @@ private[netty4] class ThriftBufferedTransportDecoder(protocolFactory: TProtocolF
     override def write(buffer: Array[Byte], offset: Int, length: Int): Unit = {
       underlying.writeBytes(buffer, offset, length)
     }
+
+    override def getConfiguration(): TConfiguration = conf
+
+    override def checkReadBytesAvailable(numBytes: Long): Unit = ()
+
+    override def updateKnownMessageSize(size: Long): Unit = ()
   }
 
   override def decode(ctx: ChannelHandlerContext, buffer: ByteBuf, out: util.List[AnyRef]): Unit = {

@@ -18,7 +18,7 @@ package com.twitter.finagle.common.base;
 
 import java.util.Objects;
 
-import org.apache.commons.lang.StringUtils;
+import org.apache.commons.lang3.StringUtils;
 
 /**
  * A utility helpful in concisely checking preconditions on arguments.
@@ -36,7 +36,6 @@ public final class MorePreconditions {
   /**
    * Checks that a string is both non-null and non-empty.
    *
-   * @see #checkNotBlank(String, String, Object...)
    */
   public static String checkNotBlank(String argument) {
     Objects.requireNonNull(argument, ARG_NOT_BLANK_MSG);

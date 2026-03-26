@@ -17,6 +17,7 @@
 package com.twitter.finagle.common.zookeeper;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
@@ -30,8 +31,6 @@ import java.util.stream.Collectors;
 
 import javax.annotation.Nullable;
 
-import org.apache.commons.lang.ArrayUtils;
-import org.apache.commons.lang.StringUtils;
 import org.apache.zookeeper.CreateMode;
 import org.apache.zookeeper.KeeperException;
 import org.apache.zookeeper.KeeperException.NoNodeException;
@@ -129,7 +128,8 @@ public class Group {
           String.format("Not a member of this group[%s]: %s", path, nodePath));
     }
 
-    String memberId = StringUtils.substringAfterLast(nodePath, "/");
+    int lastSlash = nodePath.lastIndexOf('/');
+    String memberId = (lastSlash >= 0) ? nodePath.substring(lastSlash + 1) : nodePath;
     if (!nodeScheme.isMember(memberId)) {
       throw new IllegalArgumentException(
           String.format("Not a group member: %s", memberId));
@@ -254,7 +254,7 @@ public class Group {
    * Joins this group and returns the resulting Membership when successful.  Membership will be
    * automatically cancelled when the current jvm process dies; however the returned Membership
    * object can be used to cancel membership earlier.  Unless
-   * {@link com.twitter.common.zookeeper.Group.Membership#cancel()} is called the membership will
+   * {@link Membership#cancel()} is called the membership will
    * be maintained by re-establishing it silently in the background.
    *
    * <p>Any {@code memberData} given is persisted in the member node in ZooKeeper.  If an
@@ -357,7 +357,7 @@ public class Group {
     @Override
     public synchronized byte[] updateMemberData() throws UpdateException {
       byte[] updatedMembershipData = memberData.get();
-      if (!ArrayUtils.isEquals(this.membershipData, updatedMembershipData)) {
+      if (!Arrays.equals(this.membershipData, updatedMembershipData)) {
         try {
           zkClient.get().setData(nodePath, updatedMembershipData, ZooKeeperUtils.ANY_VERSION);
           this.membershipData = updatedMembershipData;

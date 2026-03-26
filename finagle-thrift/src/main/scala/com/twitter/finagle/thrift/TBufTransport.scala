@@ -1,6 +1,7 @@
 package com.twitter.finagle.thrift
 
 import com.twitter.io.Buf
+import org.apache.thrift.TConfiguration
 import org.apache.thrift.transport.TTransport
 
 /**
@@ -16,6 +17,7 @@ import org.apache.thrift.transport.TTransport
  */
 final class TBufInputTransport(input: Buf) extends TTransport {
   private[this] var pos: Int = 0
+  private[this] val conf = new TConfiguration()
 
   def isOpen: Boolean = true
 
@@ -53,4 +55,10 @@ final class TBufInputTransport(input: Buf) extends TTransport {
   override def consumeBuffer(len: Int): Unit = {
     pos += len
   }
+
+  override def getConfiguration(): TConfiguration = conf
+
+  override def checkReadBytesAvailable(numBytes: Long): Unit = ()
+
+  override def updateKnownMessageSize(size: Long): Unit = ()
 }
