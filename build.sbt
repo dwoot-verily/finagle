@@ -4,7 +4,7 @@ Global / onChangedBuildSource := ReloadOnSourceChanges
 Global / excludeLintKeys += scalacOptions
 
 // All Twitter library releases are date versioned as YY.MM.patch
-val releaseVersion = "24.8.0-SNAPSHOT"
+val releaseVersion = "24.9.0-SNAPSHOT"
 
 val libthriftVersion = "0.22.0"
 
@@ -188,6 +188,7 @@ val sharedSettings = Seq(
   Test / parallelExecution := false,
   // -a: print stack traces for failing asserts
   testOptions += Tests.Argument(TestFrameworks.JUnit, "-a"),
+  resolvers += Resolver.defaultLocal,
   resolvers ++= extraSnapshotResolvers,
   // This effectively disables packageDoc, which craps out
   // on generating docs for generated thrift due to the use
@@ -230,6 +231,8 @@ val sharedSettings = Seq(
   },
   // Prevent eviction warnings
   dependencyOverrides += "org.apache.thrift" % "libthrift" % libthriftVersion,
+  dependencyOverrides += "org.scala-lang.modules" %% "scala-parser-combinators" % "2.4.0",
+  libraryDependencySchemes += "org.scala-lang.modules" %% "scala-parser-combinators" % VersionScheme.Always,
   Compile / resourceGenerators += Def.task {
     val dir = (Compile / resourceManaged).value
     val file = dir / "com" / "twitter" / name.value / "build.properties"

@@ -151,7 +151,7 @@ private[twitter] class LengthFieldFramer(
         }
 
         accum = accum.slice(frameCursor, accum.length)
-        frames.asInstanceOf[IndexedSeq[Buf]]
+        frames.toIndexedSeq
       } else {
         NoFrames
       }

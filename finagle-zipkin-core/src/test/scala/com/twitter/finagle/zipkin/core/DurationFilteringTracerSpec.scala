@@ -1,7 +1,7 @@
 package com.twitter.finagle.zipkin.core
 package unit
 
-import org.scalatest.FunSuite
+import org.scalatest.funsuite.AnyFunSuite
 import com.twitter.conversions.DurationOps._
 import com.twitter.finagle.tracing.Trace
 import com.twitter.finagle.util.DefaultTimer
@@ -21,7 +21,7 @@ import org.scalatest.time.Span
 import scala.io.Source
 import zipkin2.codec.SpanBytesDecoder
 
-class DurationFilteringTracerSpec extends FunSuite with Eventually {
+class DurationFilteringTracerSpec extends AnyFunSuite with Eventually {
 
   implicit val config: PatienceConfig = PatienceConfig(timeout = scaled(Span(5, Seconds)))
   private val futurePool = FuturePool(Executors.newFixedThreadPool(100))

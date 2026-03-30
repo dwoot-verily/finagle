@@ -88,8 +88,8 @@ class SslClientEngineFactoryTest extends AnyFunSuite {
   }
 
   test("If sniHostNames are included, MtlsClientParams should use them") {
-    val sniTestName = "somehost:1234"
-    val sniHostName = new SNIHostName(sniTestName.getBytes)
+    val sniTestName = "somehost"
+    val sniHostName = new SNIHostName(sniTestName)
     val config = SslClientConfiguration(None, Some(sniTestName))
     val testengine = createTestEngine()
     SslClientEngineFactory.configureEngine(testengine, config)

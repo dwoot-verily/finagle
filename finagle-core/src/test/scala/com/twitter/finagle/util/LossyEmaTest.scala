@@ -2,8 +2,8 @@ package com.twitter.finagle.util
 
 import com.twitter.conversions.DurationOps._
 import com.twitter.util.{Stopwatch, Time}
-import org.scalatest.Matchers.convertNumericToPlusOrMinusWrapper
 import org.scalatest.funsuite.AnyFunSuite
+import org.scalatest.matchers.should.Matchers._
 
 class LossyEmaTest extends AnyFunSuite {
 
